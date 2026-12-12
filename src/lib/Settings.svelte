@@ -110,7 +110,7 @@
     status = null;
     try {
       // Loaded on demand so the sample's text stays out of the main bundle.
-      const { loadMalazanSample } = await import('../samples/malazanBook1');
+      const { loadMalazanSample } = await import('../samples/malazanSample');
       const id = await loadMalazanSample();
       location.hash = href({ name: 'series', seriesId: id, tab: 'entries' });
     } catch (e) {
@@ -206,14 +206,14 @@
 <section class="card">
   <h2>Sample series</h2>
   <p class="muted">
-    <strong>Malazan Book of the Fallen, Book 1</strong> (Gardens of the Moon): about 100 entries, events on the timeline
-    and relationships, with nothing from later books.
+    <strong>Malazan Book of the Fallen, Books 1 and 2</strong> (Gardens of the Moon, Deadhouse Gates): about 170 entries,
+    events on the timeline and relationships, with nothing from later books.
   </p>
   {#if sampleSeries}
     <p class="small">Already in your library. <a href={href({ name: 'series', seriesId: sampleSeries.id, tab: 'entries' })}>Open it</a>.</p>
   {:else}
     <button class="primary" onclick={addSample} disabled={addingSample}>
-      {addingSample ? 'Adding…' : 'Add the Malazan Book 1 sample'}
+      {addingSample ? 'Adding…' : 'Add the Malazan sample'}
     </button>
   {/if}
 </section>
