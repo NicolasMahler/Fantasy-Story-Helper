@@ -223,6 +223,8 @@ const ENTRIES: Sample[] = [
 
 /**
  * Step 3: event details. Dates are approximate and only for exercising the app.
+ * Events sharing a year get an `order` so story order reads correctly rather than alphabetically.
+ * Book 2 opens after Book 1's ending (Tavore is Adjunct after Lorn's death), so its 1164 events follow Book 1's.
  * `relative` names another event; `told` is the teller of a recounted event.
  */
 type EventSample = {
@@ -231,6 +233,8 @@ type EventSample = {
   book?: number;
   /** Manual timeline position (sort_key_override). */
   pin?: number;
+  /** Order among events in the same year (manual_order); lower comes first. */
+  order?: number;
   mode?: 'present' | 'recounted';
   told?: string;
   date:
@@ -280,7 +284,7 @@ const EVENTS: EventSample[] = [
     ],
   },
   {
-    name: 'Siege of Pale', date: { year: 1163, age: 'Burn\'s Sleep' },
+    name: 'Siege of Pale', order: 1, date: { year: 1163, age: 'Burn\'s Sleep' },
     participants: [
       ['Whiskeyjack', 'leader'], ['Dujek Onearm', 'commander'], ['Tayschrenn'], ['Quick Ben'], ['Kalam'],
       ['Fiddler'], ['Hedge'], ['Tattersail'], ['Hairlock'], ['Calot', 'killed'], ['Nightchill', 'killed'],
@@ -289,43 +293,43 @@ const EVENTS: EventSample[] = [
     ],
   },
   {
-    name: 'Death of Hairlock', date: { relative: 'Siege of Pale', offset: 0 },
+    name: 'Death of Hairlock', order: 3, date: { relative: 'Siege of Pale', offset: 0 },
     participants: [['Hairlock', 'victim'], ['Hounds of Shadow', 'attacker'], ['Tattersail', 'witness']],
   },
   {
-    name: 'Death and Return of Paran', date: { relative: 'Siege of Pale', offset: 0 },
+    name: 'Death and Return of Paran', order: 2, date: { relative: 'Siege of Pale', offset: 0 },
     participants: [['Ganoes Paran', 'victim'], ['Sorry'], ['Oponn'], ['Chance']],
   },
   {
-    name: 'Infiltration of Darujhistan', date: { relative: 'Siege of Pale', offset: 1 },
+    name: 'Infiltration of Darujhistan', order: 1, date: { relative: 'Siege of Pale', offset: 1 },
     participants: [
       ['Whiskeyjack', 'leader'], ['Kalam'], ['Quick Ben'], ['Fiddler'], ['Hedge'], ['Mallet'], ['Trotts'],
       ['Sorry'], ['Moranth Munitions'], ['Darujhistan'],
     ],
   },
   {
-    name: 'Fête of Gedderone', date: { relative: 'Siege of Pale', offset: 1 },
+    name: 'Fête of Gedderone', order: 2, date: { relative: 'Siege of Pale', offset: 1 },
     participants: [
       ['Anomander Rake'], ['Kalam'], ['Rallick Nom'], ['Crokus Younghand'], ['Kruppe'], ['Baruk'], ['Darujhistan'],
     ],
   },
   {
-    name: 'Release of the Jaghut Tyrant', date: { relative: 'Fête of Gedderone', offset: 0 },
+    name: 'Release of the Jaghut Tyrant', order: 3, date: { relative: 'Fête of Gedderone', offset: 0 },
     participants: [['Adjunct Lorn', 'leader'], ['Tool'], ['Toc the Younger'], ['Jaghut Tyrant'], ['Gadrobi Hills']],
   },
   {
-    name: 'Simtal\'s Party', date: { relative: 'Fête of Gedderone', offset: 0 },
+    name: 'Simtal\'s Party', order: 4, date: { relative: 'Fête of Gedderone', offset: 0 },
     participants: [
       ['Rallick Nom'], ['Turban Orr', 'target'], ['Lady Simtal', 'host'], ['Coll'], ['Murillio'], ['Kruppe'],
       ['Crokus Younghand'], ['Challice D\'Arle'], ['Simtal Estate'],
     ],
   },
   {
-    name: 'Outlawing of Onearm\'s Host', date: { relative: 'Fête of Gedderone', offset: 0 },
+    name: 'Outlawing of Onearm\'s Host', order: 5, date: { relative: 'Fête of Gedderone', offset: 0 },
     participants: [['Dujek Onearm', 'leader'], ['Onearm\'s Host'], ['Malazan Empire']],
   },
   {
-    name: 'Birth of Silverfox', date: { relative: 'Fête of Gedderone', offset: 0 },
+    name: 'Birth of Silverfox', order: 6, date: { relative: 'Fête of Gedderone', offset: 0 },
     participants: [['Silverfox'], ['Tattersail'], ['Rhivi']],
   },
   {
@@ -334,51 +338,51 @@ const EVENTS: EventSample[] = [
   },
   // ——— Book 2: Deadhouse Gates (same years as Book 1's end, approximate) ———
   {
-    name: 'Culling of the Nobles', book: 2, date: { relative: 'Fête of Gedderone', offset: 0 },
+    name: 'Culling of the Nobles', order: 10, book: 2, date: { relative: 'Fête of Gedderone', offset: 0 },
     participants: [['Tavore Paran', 'leader'], ['Felisin Paran', 'victim'], ['Empress Laseen', 'ordered it'], ['Unta']],
   },
   {
-    name: 'Kalam Brings the Book', book: 2, date: { relative: 'Culling of the Nobles', offset: 0 },
+    name: 'Kalam Brings the Book', order: 11, book: 2, date: { relative: 'Culling of the Nobles', offset: 0 },
     participants: [['Kalam', 'courier'], ['Sha\'ik'], ['Book of Dryjhna'], ['Raraku']],
   },
   {
-    name: 'Rising of the Whirlwind', book: 2, date: { relative: 'Kalam Brings the Book', offset: 0 },
+    name: 'Rising of the Whirlwind', order: 12, book: 2, date: { relative: 'Kalam Brings the Book', offset: 0 },
     participants: [['Sha\'ik', 'leader'], ['Whirlwind'], ['Whirlwind Goddess'], ['Book of Dryjhna'], ['Seven Cities'], ['Malazan Empire']],
   },
   {
-    name: 'Escape from Skullcup', book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
+    name: 'Escape from Skullcup', order: 13, book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
     participants: [['Felisin Paran'], ['Heboric Light Touch'], ['Baudin'], ['Kulp'], ['Skullcup'], ['Otataral Island']],
   },
   {
-    name: 'March of the Chain of Dogs', book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
+    name: 'March of the Chain of Dogs', order: 14, book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
     participants: [
       ['Coltaine', 'leader'], ['Duiker', 'chronicler'], ['Bult'], ['Sormo E\'nath'], ['Nil'], ['Nether'], ['Keneb'],
       ['Korbolo Dom', 'enemy'], ['Kamist Reloe', 'enemy'], ['Seventh Army'], ['Chain of Dogs'], ['Wickans'], ['Hissar'],
     ],
   },
   {
-    name: 'Battle at Vathar Crossing', book: 2, date: { relative: 'March of the Chain of Dogs', offset: 0 },
+    name: 'Battle at Vathar Crossing', order: 15, book: 2, date: { relative: 'March of the Chain of Dogs', offset: 0 },
     participants: [['Coltaine', 'leader'], ['Duiker'], ['Korbolo Dom', 'enemy'], ['Seventh Army'], ['Chain of Dogs']],
   },
   {
-    name: 'Convergence at Tremorlor', book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
+    name: 'Convergence at Tremorlor', order: 16, book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
     participants: [
       ['Icarium'], ['Mappo Runt'], ['Fiddler'], ['Crokus Younghand'], ['Sorry'], ['Iskaral Pust'],
       ['Soletaken'], ['D\'ivers'], ['Path of Hands'], ['Tremorlor'],
     ],
   },
   {
-    name: 'Fall of Coltaine', book: 2, date: { relative: 'March of the Chain of Dogs', offset: 0 },
+    name: 'Fall of Coltaine', order: 17, book: 2, date: { relative: 'March of the Chain of Dogs', offset: 0 },
     participants: [['Coltaine', 'killed'], ['Duiker', 'witness'], ['Korbolo Dom', 'enemy'], ['Pormqual'], ['Chain of Dogs'], ['Aren']],
   },
   {
-    name: 'Pormqual\'s Sally', book: 2, date: { relative: 'Fall of Coltaine', offset: 0 },
+    name: 'Pormqual\'s Sally', order: 18, book: 2, date: { relative: 'Fall of Coltaine', offset: 0 },
     participants: [
       ['Pormqual', 'leader'], ['Duiker', 'captive'], ['Korbolo Dom', 'enemy'], ['Mallick Rel'], ['Blistig'], ['Aren'], ['Aren Way'],
     ],
   },
   {
-    name: 'Rebirth of Sha\'ik', book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
+    name: 'Rebirth of Sha\'ik', order: 19, book: 2, date: { relative: 'Rising of the Whirlwind', offset: 0 },
     participants: [['Felisin Paran'], ['Leoman of the Flails'], ['Toblakai'], ['Sha\'ik'], ['Raraku']],
   },
   // Undated + recounted example (timeline: Undated section; chart: not plotted).
@@ -574,7 +578,7 @@ async function fill(seriesId: number): Promise<void> {
       offsetYears: d && 'relative' in d ? d.offset : null,
       bucket: d && 'bucket' in d ? d.bucket : null,
       sortKeyOverride: ev.pin ?? null,
-      manualOrder: 0,
+      manualOrder: ev.order ?? 0,
     });
     for (const [name, role] of ev.participants) await rpc('addParticipant', id(ev.name), id(name), role);
   }

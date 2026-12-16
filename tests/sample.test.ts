@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { openNodeDb } from './helpers/nodeDb';
 import { migrate } from '../src/db/migrations';
 import { api } from '../src/db/api';
+import { storyCompare } from '../src/lib/timelineLayout';
 import type { SqlDb } from '../src/db/types';
 
 let db: SqlDb;
@@ -33,5 +34,17 @@ describe('Malazan sample', () => {
       ["Who will be Sha'ik reborn?"],
     );
     expect(sha).toEqual([{ title: 'Deadhouse Gates' }]);
+
+    // Story order: events sharing a year follow their hand-set order, not the alphabet,
+    // and Book 1's ending comes before Book 2, which opens after it.
+    const story = [...api.getTimeline(db, id).events].sort(storyCompare);
+    const named = (year: number) => story.filter((e) => e.effectiveKey === year).map((e) => e.name);
+    expect(named(1163)).toEqual(['Siege of Pale', 'Death and Return of Paran', 'Death of Hairlock']);
+    const y1164 = story.filter((e) => e.effectiveKey === 1164);
+    const lastBook1 = y1164.map((e) => e.bookNumber).lastIndexOf(1);
+    const firstBook2 = y1164.map((e) => e.bookNumber).indexOf(2);
+    expect(lastBook1).toBeLessThan(firstBook2);
+    expect(named(1164).slice(0, 2)).toEqual(['Infiltration of Darujhistan', 'Fête of Gedderone']);
+    expect(named(1164).at(-1)).toBe("Rebirth of Sha'ik");
   });
 });
